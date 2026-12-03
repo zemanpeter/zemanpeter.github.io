@@ -46,7 +46,7 @@ _styles: |
 | 12.11. | Quantum operations: unitary evolution and measurement updates ([slides][slides-04]). | [Sheet&nbsp;4][sheet-4] |                                        |
 | 19.11. |         |                         |                                        |
 | 26.11. |         |                         |                                        |
-| 03.12. |         |                         |                                        |
+| 03.12. | Shannon entropy. ([slides](slides-05).        |                         |                                        |
 | 10.12. |         |                         |                                        |
 | 17.12. |         |                         |                                        |
 | 07.01. |         |                         |                                        |
@@ -55,6 +55,7 @@ _styles: |
 
 [slides-03]: {{ '/assets/teaching/qit/03_nonlocal_games.pdf' | relative_url }}
 [slides-04]: {{ '/assets/teaching/qit/04_quantum_operations.pdf' | relative_url }}
+[slides-05]: {{ '/assets/teaching/qit/05_shannon_entropy.pdf' | relative_url }}
 [sheet-1]: {{ '/assets/teaching/qit/sheet01.pdf' | relative_url }}
 [sheet-2]: {{ '/assets/teaching/qit/sheet02.pdf' | relative_url }}
 [sheet-3]: {{ '/assets/teaching/qit/sheet03.pdf' | relative_url }}
