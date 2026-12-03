@@ -46,7 +46,7 @@ _styles: |
 | 12.11. | Quantum operations: unitary evolution and measurement updates ([slides][slides-04]). | [Sheet&nbsp;4][sheet-4] |                                        |
 | 19.11. |         |                         |                                        |
 | 26.11. |         |                         |                                        |
-| 03.12. | Shannon entropy. ([slides](slides-05).        |                         |                                        |
+| 03.12. | Shannon entropy. ([slides][slides-05]).        |                         |                                        |
 | 10.12. |         |                         |                                        |
 | 17.12. |         |                         |                                        |
 | 07.01. |         |                         |                                        |
