@@ -7,10 +7,7 @@
 \usepackage{amsmath}
 \usetikzlibrary{arrows.meta}
 \ifdefined\DarkChart
-  \usepackage[outline]{contour}
-  \definecolor{halo}{HTML}{DBDEE0}
-  \contourlength{.50pt}
-  \newcommand{\maplabel}[1]{\contour{halo}{\textcolor{black}{$#1$}}}
+  \colorlet{mapcolor}{white}
   \definecolor{body}{HTML}{494B4E}
   \definecolor{teal}{HTML}{214B46}
   \definecolor{tealedge}{HTML}{8DB2AE}
@@ -19,7 +16,7 @@
   \definecolor{ink}{HTML}{E0E7E8}
   \colorlet{violet}{violetedge!34!body}
 \else
-  \newcommand{\maplabel}[1]{\textcolor{black}{$#1$}}
+  \colorlet{mapcolor}{black}
   \definecolor{body}{HTML}{EBECEE}
   \definecolor{teal}{HTML}{BFE8DC}
   \definecolor{tealedge}{HTML}{527F7D}
@@ -28,14 +25,11 @@
   \definecolor{ink}{HTML}{23383E}
   \colorlet{violet}{violetedge!25!white}
 \fi
+\newcommand{\maplabel}[1]{\textcolor{mapcolor}{$#1$}}
 \tikzset{
-  map arrow/.style={draw=black,-{Stealth[length=4.8pt,width=4pt]},line width=1.05pt},
+  map arrow/.style={draw=mapcolor,-{Stealth[length=4.8pt,width=4pt]},line width=1.05pt},
   rim/.style={line width=.7pt,dash pattern=on 2.5pt off 2pt},
 }
-\ifdefined\DarkChart
-  \tikzset{map arrow/.append style={preaction={draw=halo,line width=2.1pt,
-      -{Stealth[length=5.8pt,width=5.3pt]}}}}
-\fi
 \begin{document}
 \begin{tikzpicture}[x=1cm,y=1cm,font=\Large,text=ink,line cap=round,line join=round]
   % In sphere coordinates (u,v,w)=(x/3,y/2,z), the two domains are v>0
