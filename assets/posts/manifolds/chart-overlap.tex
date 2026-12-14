@@ -1,0 +1,122 @@
+% pdflatex chart-overlap.tex
+% pdflatex -jobname=chart-overlap-dark '\def\DarkChart{1}\input{chart-overlap.tex}'
+% pdftocairo -svg chart-overlap.pdf chart-overlap.svg
+% pdftocairo -svg chart-overlap-dark.pdf chart-overlap-dark.svg
+\documentclass[tikz,border=7pt]{standalone}
+\usepackage{lmodern}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta}
+\ifdefined\DarkChart
+  \usepackage[outline]{contour}
+  \definecolor{halo}{HTML}{DBDEE0}
+  \contourlength{.50pt}
+  \newcommand{\maplabel}[1]{\contour{halo}{\textcolor{black}{$#1$}}}
+  \definecolor{body}{HTML}{494B4E}
+  \definecolor{teal}{HTML}{214B46}
+  \definecolor{tealedge}{HTML}{8DB2AE}
+  \definecolor{common}{HTML}{547F9D}
+  \definecolor{violetedge}{HTML}{B5A7EF}
+  \definecolor{ink}{HTML}{E0E7E8}
+  \colorlet{violet}{violetedge!34!body}
+\else
+  \newcommand{\maplabel}[1]{\textcolor{black}{$#1$}}
+  \definecolor{body}{HTML}{EBECEE}
+  \definecolor{teal}{HTML}{BFE8DC}
+  \definecolor{tealedge}{HTML}{527F7D}
+  \definecolor{common}{HTML}{80B1CD}
+  \definecolor{violetedge}{HTML}{5D59A0}
+  \definecolor{ink}{HTML}{23383E}
+  \colorlet{violet}{violetedge!25!white}
+\fi
+\tikzset{
+  map arrow/.style={draw=black,-{Stealth[length=4.8pt,width=4pt]},line width=1.05pt},
+  rim/.style={line width=.7pt,dash pattern=on 2.5pt off 2pt},
+}
+\ifdefined\DarkChart
+  \tikzset{map arrow/.append style={preaction={draw=halo,line width=2.1pt,
+      -{Stealth[length=5.8pt,width=5.3pt]}}}}
+\fi
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,font=\Large,text=ink,line cap=round,line join=round]
+  % In sphere coordinates (u,v,w)=(x/3,y/2,z), the two domains are v>0
+  % and w>0. Use the same orthographic projection and physical view direction
+  % (144,60,65)/169 as ellipsoid-chart.tex.
+  \begin{scope}[shift={(0,2.15)},scale=1.28,
+    x={(-1.15385cm,-1.06509cm)},y={(1.84615cm,-.29586cm)},z={(0cm,.92308cm)}]
+    \pgfmathsetmacro{\cu}{48/169}
+    \pgfmathsetmacro{\cv}{30/169}
+    \pgfmathsetmacro{\cw}{65/169}
+    \pgfmathsetmacro{\hy}{veclen(\cu,\cw)}
+    \pgfmathsetmacro{\hz}{veclen(\cu,\cv)}
+    \pgfmathsetmacro{\cn}{veclen(\hy,\cv)}
+    \pgfmathsetmacro{\ay}{atan(-\cu/\cw)}
+    \pgfmathsetmacro{\az}{atan(-\cu/\cv)}
+    % Each domain is bounded in this view by a silhouette arc and the
+    % visible half of its true planar cut (y=0 or z=0).
+    \def\yu{\cw/\hy*cos(\t)-\cu*\cv/(\hy*\cn)*sin(\t)}
+    \def\yv{\hy/\cn*sin(\t)}
+    \def\yw{-\cu/\hy*cos(\t)-\cw*\cv/(\hy*\cn)*sin(\t)}
+    \def\zu{\cv/\hz*cos(\t)-\cu*\cw/(\hz*\cn)*sin(\t)}
+    \def\zv{-\cu/\hz*cos(\t)-\cv*\cw/(\hz*\cn)*sin(\t)}
+    \def\zw{\hz/\cn*sin(\t)}
+    \def\ellipsoid{plot[variable=\t,domain=0:360,samples=140] ({\yu},{\yv},{\yw}) -- cycle}
+    \def\ypatch{plot[variable=\t,domain=0:180,samples=72] ({\yu},{\yv},{\yw}) --
+      plot[variable=\t,domain={\ay+180}:\ay,samples=72] ({cos(\t)},0,{sin(\t)}) -- cycle}
+    \def\zpatch{plot[variable=\t,domain=0:180,samples=72] ({\zu},{\zv},{\zw}) --
+      plot[variable=\t,domain={\az+180}:\az,samples=72] ({cos(\t)},{sin(\t)},0) -- cycle}
+    \fill[body] \ellipsoid;
+    \fill[teal] \ypatch;
+    \fill[violet] \zpatch;
+    \begin{scope}
+      \clip \ypatch;
+      \fill[common] \zpatch;
+    \end{scope}
+    % Light surface grid, clipped analytically to the visible side.
+    \begin{scope}[draw=ink,opacity=.19,line width=.4pt]
+      \foreach \lon in {35,75,120,155,220,260,305,335} {
+        \pgfmathsetmacro{\startlat}{atan(-(\cu*cos(\lon)+\cv*sin(\lon))/\cw)}
+        \draw plot[variable=\t,domain=\startlat:90,samples=42]
+          ({cos(\t)*cos(\lon)},{cos(\t)*sin(\lon)},{sin(\t)});
+      }
+      \pgfmathsetmacro{\midangle}{atan2(\cv,\cu)}
+      \foreach \lat in {-42,-21,23,48} {
+        \pgfmathsetmacro{\span}{acos(max(-1,min(1,-\cw*tan(\lat)/\hz)))}
+        \draw plot[variable=\t,domain={\midangle-\span}:{\midangle+\span},samples=70]
+          ({cos(\lat)*cos(\t)},{cos(\lat)*sin(\t)},{sin(\lat)});
+      }
+    \end{scope}
+    \draw[ink,opacity=.63,line width=.7pt] \ellipsoid;
+    \draw[tealedge,rim] plot[variable=\t,domain=\ay:{\ay+180},samples=72] ({cos(\t)},0,{sin(\t)});
+    \draw[violetedge,rim] plot[variable=\t,domain=\az:{\az+180},samples=72] ({cos(\t)},{sin(\t)},0);
+  \end{scope}
+
+  % The planar semi-axes have the same scale: (3,1) and (3,2).
+  % In both images the second coordinate increases upwards.
+  \newcommand{\chartimage}[4]{%
+    \begin{scope}[shift={(#1,-2.05)}]
+      \fill[#3] (0,0) ellipse[x radius=2.1cm,y radius=#2cm];
+      \begin{scope}
+        \clip (-2.11,0) rectangle (2.11,#2);
+        \fill[common] (0,0) ellipse[x radius=2.1cm,y radius=#2cm];
+      \end{scope}
+      \draw[#4,rim] (0,0) ellipse[x radius=2.1cm,y radius=#2cm];
+      \draw[ink,opacity=.67,rim] (-2.1,0) -- (2.1,0);
+    \end{scope}}
+  \chartimage{-4.05}{1.40}{violet}{violetedge}
+  \chartimage{4.05}{.70}{teal}{tealedge}
+
+  % Both chart arrows are copies of one curve, reflected and positioned
+  % so their tips clear the differently sized planar ellipses.
+  \foreach \sx/\sy/\direction/\side/\labelmath in {
+      -2.96/1.96/-1/left/\psi,2.38/1.26/1/right/\varphi} {
+    \begin{scope}[shift={(\sx,\sy)},xscale=\direction]
+      \draw[map arrow] (0,0) .. controls +(.90,-.53) and +(0,.98) ..
+        (1.55,-2.45) node[midway,\side=4pt] {\maplabel{\labelmath}};
+    \end{scope}
+  }
+  \draw[map arrow,shorten <=3.5mm,shorten >=3.5mm] (-1.88,-1.68) to[out=26,in=154]
+    node[midway,above=3pt] {\maplabel{\varphi\circ\psi^{-1}}} (1.88,-1.68);
+  \draw[map arrow,shorten <=3.5mm,shorten >=3.5mm] (1.88,-1.89) to[out=206,in=-26]
+    node[midway,below=3pt] {\maplabel{\psi\circ\varphi^{-1}}} (-1.88,-1.89);
+\end{tikzpicture}
+\end{document}
