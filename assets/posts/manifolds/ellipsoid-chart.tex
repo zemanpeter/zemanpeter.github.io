@@ -1,0 +1,157 @@
+% pdflatex ellipsoid-chart.tex
+% pdflatex -jobname=ellipsoid-chart-dark '\def\DarkChart{1}\input{ellipsoid-chart.tex}'
+% pdftocairo -svg ellipsoid-chart.pdf ellipsoid-chart.svg
+% pdftocairo -svg ellipsoid-chart-dark.pdf ellipsoid-chart-dark.svg
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage{lmodern}
+\usepackage{amsmath,amsfonts}
+\usetikzlibrary{arrows.meta}
+\ifdefined\DarkChart
+  \definecolor{ink}{HTML}{E0E7E8}
+  \definecolor{mesh}{HTML}{5A8481}
+  \definecolor{edge}{HTML}{8DB2AE}
+  \definecolor{xcurve}{HTML}{66D5C2}
+  \definecolor{zcurve}{HTML}{B5A7EF}
+  \definecolor{point}{HTML}{FFAD85}
+  \definecolor{seafoam}{HTML}{214B46}
+  \definecolor{bodyfill}{HTML}{494B4E}
+  \definecolor{bodymesh}{HTML}{66696D}
+  \definecolor{bodyedge}{HTML}{85888B}
+\else
+  \definecolor{ink}{HTML}{23383E}
+  \definecolor{mesh}{HTML}{80ADA9}
+  \definecolor{edge}{HTML}{527F7D}
+  \definecolor{xcurve}{HTML}{087769}
+  \definecolor{zcurve}{HTML}{5D59A0}
+  \definecolor{point}{HTML}{A7401D}
+  \definecolor{seafoam}{HTML}{BFE8DC}
+  \definecolor{bodyfill}{HTML}{EBECEE}
+  \definecolor{bodymesh}{HTML}{C8CBCD}
+  \definecolor{bodyedge}{HTML}{A8ACB0}
+\fi
+\tikzset{
+  boundary/.style={draw=edge, line width=.75pt, dash pattern=on 2.3pt off 2pt},
+  graticule/.style={draw=mesh, line width=.42pt},
+  longitude x/.style={draw=xcurve,line width=1.3pt},
+  longitude z/.style={draw=zcurve,line width=1.3pt},
+  chart dot/.style={circle,draw=seafoam,fill=point,line width=.9pt,inner sep=0pt,
+                minimum size=5.8pt},
+  axis arrow/.style={-{Stealth[length=4pt,width=3.5pt]}},
+}
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm,text=ink,font=\large,
+                    line cap=round,line join=round]
+  % (u,v,w) = (x/3,y/2,z) lies on the unit sphere; v>0 is the chart.
+  % Keep z upright. The oblique view (144,60,65)/169 shows both halves.
+  % Each screen basis vector includes the corresponding semi-axis.
+  \begin{scope}[x={(-1.15385cm,-1.06509cm)}, y={(1.84615cm,-.29586cm)}, z={(0cm,.92308cm)}]
+  \pgfmathsetmacro{\cu}{48/169}
+  \pgfmathsetmacro{\cv}{30/169}
+  \pgfmathsetmacro{\cw}{65/169}
+  \pgfmathsetmacro{\horizontal}{veclen(\cu,\cw)}
+  \pgfmathsetmacro{\normal}{veclen(\horizontal,\cv)}
+  \pgfmathsetmacro{\rimStart}{-atan(\cu/\cw)}
+  \pgfmathsetmacro{\rimEnd}{\rimStart+180}
+  % The silhouette is a great circle in normalized coordinates. The half
+  % with v>0, together with the visible rim arc, bounds the colored region.
+  \def\su{\cw/\horizontal*cos(\t)-\cu*\cv/(\horizontal*\normal)*sin(\t)}
+  \def\sv{\horizontal/\normal*sin(\t)}
+  \def\sw{-\cu/\horizontal*cos(\t)-\cw*\cv/(\horizontal*\normal)*sin(\t)}
+  \def\chartpatch{%
+    plot[variable=\t,domain=0:180,samples=75] ({\su},{\sv},{\sw}) --
+    plot[variable=\t,domain=\rimEnd:\rimStart,samples=70] ({cos(\t)},0,{sin(\t)}) -- cycle}
+  % Each mesh line holds one chart coordinate fixed. Only the portion
+  % facing the viewer (cu*u + cv*v + cw*w >= 0) is visible.
+  \newcommand{\surfacegrid}[1]{%
+  \foreach \k in {-2/3,-1/3,1/3,2/3} {
+    \pgfmathsetmacro{\radius}{sqrt(1-(\k)^2)}
+    \pgfmathsetmacro{\midangle}{atan(\cv/\cw)}
+    \pgfmathsetmacro{\span}{acos(-\cu*(\k)/(\radius*veclen(\cv,\cw)))}
+    \draw[draw=#1,line width=.42pt] plot[variable=\t,
+        domain={\midangle-\span}:{\midangle+\span},samples=65]
+      ({\k},{\radius*sin(\t)},{\radius*cos(\t)});
+    \pgfmathsetmacro{\visibility}{-\cw*(\k)/(\radius*veclen(\cu,\cv))}
+    \ifdim\visibility pt<1pt
+      \pgfmathsetmacro{\midangle}{atan(\cv/\cu)}
+      \pgfmathsetmacro{\span}{acos(max(-1,\visibility))}
+      \draw[draw=#1,line width=.42pt] plot[variable=\t,
+          domain={\midangle-\span}:{\midangle+\span},samples=65]
+        ({\radius*cos(\t)},{\radius*sin(\t)},{\k});
+    \fi
+  }}
+  \filldraw[fill=bodyfill,draw=bodyedge,line width=.75pt]
+    plot[variable=\t,domain=0:360,samples=140] ({\su},{\sv},{\sw}) -- cycle;
+  \surfacegrid{bodymesh}
+  \fill[seafoam] \chartpatch;
+  \begin{scope}
+    \clip \chartpatch;
+    \surfacegrid{mesh}
+  \end{scope}
+  \draw[draw=edge,line width=.75pt] plot[variable=\t,domain=0:180,samples=75] ({\su},{\sv},{\sw});
+  \draw[boundary] plot[variable=\t,domain=\rimStart:\rimEnd,samples=75] ({cos(\t)},0,{sin(\t)});
+
+  % The two coordinate curves through p=(0,2,0), clipped to the visible side.
+  \draw[longitude x] plot[variable=\t,domain=0:{180-atan(\cu/\cv)},samples=65]
+    ({cos(\t)},{sin(\t)},0);
+  \draw[longitude z] plot[variable=\t,domain=0:{180-atan(\cw/\cv)},samples=55]
+    (0,{sin(\t)},{cos(\t)});
+  \coordinate (pole) at (0,1,0);
+  \coordinate (origin) at (0,0,0);
+  % The interior coordinate axes are dashed. The extensions outside the
+  % half-ellipsoid are solid. Positive z points up and positive y toward us.
+  \draw[xcurve,densely dashed,line width=.65pt] (origin) -- (1,0,0);
+  \draw[xcurve,axis arrow] (1,0,0) -- (1.44,0,0)
+    node[left,inner sep=2pt] {$x$};
+  \draw[zcurve,densely dashed,line width=.65pt] (origin) -- (0,0,1);
+  \draw[zcurve,axis arrow] (0,0,1) -- (0,0,1.92)
+    node[above,inner sep=2pt] {$z$};
+  \draw[point,dash pattern=on 2.4pt off 1.8pt,line width=.95pt] (origin) -- (pole);
+  \draw[point,axis arrow,line width=.9pt] (pole) -- (0,1.65,0)
+    node[below right,inner sep=1.5pt] {$y$};
+  \node[circle,fill=seafoam,draw=ink,line width=.65pt,inner sep=0pt,
+        minimum size=3.5pt] at (origin) {};
+  \node[text=ink,above left,inner sep=2pt,font=\normalsize] at (origin) {$O$};
+  \node[chart dot] at (pole) {};
+  \end{scope}
+  \draw[ink,line width=.55pt] ([xshift=2.3pt,yshift=2.3pt]pole) -- ++(.40,.22)
+    node[right,inner sep=1.5pt] {$p$};
+  \node[font=\normalsize] at (0,-2.05)
+    {$U=\{(x,y,z)\in E:y>0\}$};
+
+  % Center the arrows on the x-axis of the coordinate plane. A half-turn
+  % mirrors this symmetric arc and sends the inverse arrow back to E.
+  \begin{scope}[shift={(5.42,.10)},line width=.95pt,draw=ink,font=\normalsize]
+    \def\maparc{(-2.73,.88) .. controls +(1.44,1.134) and +(-1.44,1.134) .. (2.73,.88)}
+    \draw[axis arrow] \maparc node[midway,above=4pt] {$\varphi\colon (x,y,z)\mapsto(x,z)$};
+    \begin{scope}[rotate=180]
+      \draw[axis arrow] \maparc node[midway,below=4pt]
+        {$\displaystyle\varphi^{-1}\colon (x,z)\mapsto
+          \left(x,\,2\sqrt{1-\frac{x^2}{9}-z^2},\,z\right)$};
+    \end{scope}
+  \end{scope}
+
+  \begin{scope}[shift={(10.53,.10)}]
+    \fill[seafoam] (0,0) ellipse[x radius=2.76,y radius=.92];
+    \foreach \k in {-2/3,-1/3,1/3,2/3} {
+      \pgfmathsetmacro{\radius}{sqrt(1-(\k)^2)}
+      \draw[graticule] ({2.76*(\k)},{-.92*\radius}) --
+                       ({2.76*(\k)},{.92*\radius});
+      \draw[graticule] ({-2.76*\radius},{.92*(\k)}) --
+                       ({2.76*\radius},{.92*(\k)});
+    }
+    \draw[boundary] (0,0) ellipse[x radius=2.76,y radius=.92];
+    \draw[longitude x] (-2.76,0) -- (2.76,0);
+    \draw[longitude z] (0,-.92) -- (0,.92);
+    \draw[xcurve,axis arrow] (2.76,0) -- (3.16,0) node[right,inner sep=2pt] {$x$};
+    \draw[zcurve,axis arrow] (0,.92) -- (0,1.34) node[above,inner sep=1pt] {$z$};
+    \node[below left,inner sep=2pt,font=\small] at (-2.76,0) {$-3$};
+    \node[below right,inner sep=2pt,font=\small] at (2.76,0) {$3$};
+    \node[above right,inner sep=1pt,font=\small] at (0,.92) {$1$};
+    \node[below right,inner sep=1pt,font=\small] at (0,-.92) {$-1$};
+    \node[chart dot] at (0,0) {};
+    \node[above right,fill=seafoam,inner sep=1pt] at (.09,.09) {$(0,0)$};
+    \node[font=\normalsize] at (0,-1.76)
+      {$\displaystyle D=\left\{(x,z)\in\mathbb{R}^2:\frac{x^2}{9}+z^2<1\right\}$};
+  \end{scope}
+\end{tikzpicture}
+\end{document}
