@@ -37,7 +37,18 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/blog/";
           },
-        },{id: "post-mermin-peres-magic-rectangles",
+        },{id: "post-manifolds-by-example-what-is-a-manifold",
+        
+          title: "Manifolds by example: what is a manifold?",
+        
+        description: "We use ordinary partial derivatives to find all six stationary points of squared distance on an ellipsoid and see how coordinate charts let us do calculus on a surface.",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/manifold/";
+          
+        },
+      },{id: "post-mermin-peres-magic-rectangles",
         
           title: "Mermin-Peres magic rectangles",
         
