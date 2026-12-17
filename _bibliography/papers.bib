@@ -1,12 +1,16 @@
-@article{vDdBMRSSZ26,
-  tags = {algebraic-graph-theory},
-	title = {Topological and Geometric Perspectives on Homomorphism Indistinguishability},
-	journal = {arXiv},
-	author = {{Josse van Dobben de Bruyn} and J{\'e}r{\'e}mie Marqu{\`e}s and {David E. Roberson} and Tim Seppelt and {Gian Luca Spitzer} and Peter Zeman},
-	year = {2026},
-  abstract = {Two graphs \(G\)\ and \(H\)\ are homomorphism indistinguishable over a graph class \(\mathcal F\)\ if, for every graph \(F \in \mathcal F\), the number of homomorphisms from \(F\)\ to \(G\)\ is equal to the number of homomorphisms from \(F\)\ to \(H\). Lov{\'a}sz (Acta Mathematica Academiae Scientiarum Hungarica, 1967) showed that two graphs are isomorphic if, and only if, they are homomorphism indistinguishable over all graphs. Subsequently, homomorphism indistinguishability relations of a long list of natural graph classes have been equated with natural graph isomorphism relaxations. Given the wealth of such results, Atserias, Kolaitis, & Wu (LICS 2021) asked for an axiomatic characterisation of homomorphism indistinguishability relations. By exhibiting topological and geometric structure associated with homomorphism indistinguishability, we derive such an axiomatic characterisation. Here, a central ingredient is a novel characterisation of graph parameters of the form \(\hom(F, \star)\)\ for some graph \(F\)\ alternative to a previous result of Lov{\'a}sz & Schrijver (JCTA 2010). Moreover, we investigate the topology of homomorphism indistinguishability and discuss repercussions for the Ulam--Kelly Reconstruction Conjecture.},
-	arxiv = {2610.07927},
-	category = {preprint}
+@article{KKSZ26,
+  tags = {quantum, algebraic-graph-theory, graph-algorithms},
+  title = {Oracularized Quantum Isomorphism and Homomorphism Counts from String Graphs},
+  journal = {arXiv},
+  author = {Kar, Prem Nigam and Karamlou, Amin and Shah, Nihil and Zeman, Peter},
+  year = {2026},
+  abstract = {Man\v{c}inska and Roberson showed that two finite graphs are quantum isomorphic in the commuting-operator framework if and only if they have equal homomorphism counts from every planar graph. We establish an analogous characterization for string graphs, the intersection graphs of curves in the plane. We study an oracularized variant of the graph isomorphism game, in which players may be queried about edges as well as vertices, and prove that two graphs admit a perfect commuting-operator strategy for this game if and only if they have equal homomorphism counts from every string graph.
+
+    Our proof extends the quantum group-theoretic approach of Man\v{c}inska and Roberson, replacing Banica's quantum automorphism groups with Bichon's. We show that Bichon's additional commutation relations correspond to adjoining a single edge-swap generator to the category of planar bilabelled graphs, and that the unlabelled, loopless graphs in the resulting category are precisely the string graphs. We also show that oracularized quantum isomorphism is strictly weaker than classical isomorphism and strictly stronger than quantum isomorphism, both in the tensor-product and commuting operator frameworks.
+
+    Finally, we prove that oracularized quantum isomorphism is undecidable in both the finite-dimensional tensor-product and commuting-operator frameworks. Consequently, homomorphism indistinguishability over string graphs is undecidable.},
+  arxiv = {2612.25378},
+  category = {preprint}
 }
 
 @article{vDdBvDdBZ26,
@@ -209,6 +213,18 @@
   arxiv = {1607.03918},
   abstract = {The complexity of graph isomorphism (GraphIso) is a famous unresolved problem in theoretical computer science. For graphs \(G\)\ and \(H\), it asks whether they are the same up to a relabeling of vertices. In 1981, Lubiw proved that list restricted graph isomorphism (ListIso) is NP-complete: for each \(u \in V(G)\), we are given a list \(\mathfrak L(u) \subseteq V(H)\)\ of possible images of \(u\). After 35 years, we revive the study of this problem and consider which results for GraphIso translate to ListIso. We prove the following: (1) When GraphIso is GI-complete for a class of graphs, it translates into NP-completeness of ListIso. (2) Combinatorial algorithms for GraphIso translate into algorithms for ListIso: for trees, planar graphs, interval graphs, circle graphs, permutation graphs, bounded genus graphs, and bounded treewidth graphs. (3) Algorithms based on group theory do not translate: ListIso remains NP-complete for cubic colored graphs with sizes of color classes bounded by 8. Also, ListIso allows to classify results for the graph isomorphism problem. Some algorithms are robust and translate to ListIso. A fundamental problem is to construct a combinatorial polynomial-time algorithm for cubic graph isomorphism, avoiding group theory. By the 3rd result, ListIso is NP-hard for them, so no robust algorithm for cubic graph isomorphism exists, unless P = NP.},
   category = {journal}
+}
+
+@inproceedings{vDdBMRSSZ26,
+  tags = {algebraic-graph-theory},
+  title = {Topological and Geometric Perspectives on Homomorphism Indistinguishability},
+  booktitle = {54th International Colloquium on Automata, Languages, and Programming ({ICALP})},
+  author = {{Josse van Dobben de Bruyn} and J{\'e}r{\'e}mie Marqu{\`e}s and {David E. Roberson} and Tim Seppelt and {Gian Luca Spitzer} and Peter Zeman},
+  year = {2027},
+  note = {Accepted},
+  abstract = {Two graphs \(G\)\ and \(H\)\ are homomorphism indistinguishable over a graph class \(\mathcal F\)\ if, for every graph \(F \in \mathcal F\), the number of homomorphisms from \(F\)\ to \(G\)\ is equal to the number of homomorphisms from \(F\)\ to \(H\). Lov{\'a}sz (Acta Mathematica Academiae Scientiarum Hungarica, 1967) showed that two graphs are isomorphic if, and only if, they are homomorphism indistinguishable over all graphs. Subsequently, homomorphism indistinguishability relations of a long list of natural graph classes have been equated with natural graph isomorphism relaxations. Given the wealth of such results, Atserias, Kolaitis, & Wu (LICS 2021) asked for an axiomatic characterisation of homomorphism indistinguishability relations. By exhibiting topological and geometric structure associated with homomorphism indistinguishability, we derive such an axiomatic characterisation. Here, a central ingredient is a novel characterisation of graph parameters of the form \(\hom(F, \star)\)\ for some graph \(F\)\ alternative to a previous result of Lov{\'a}sz & Schrijver (JCTA 2010). Moreover, we investigate the topology of homomorphism indistinguishability and discuss repercussions for the Ulam--Kelly Reconstruction Conjecture.},
+  arxiv = {2610.07927},
+  category = {conference}
 }
 
 @inproceedings{DBLP:conf/icalp/KarRS025,
